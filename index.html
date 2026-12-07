@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARÈNE – Le sport mondial, en direct et décrypté</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0c0f;--s1:#12161b;--s2:#1a2027;--line:#262e37;--ink:#f3f5f7;--mute:#8d98a5;--acc:#d6ff3a;--accink:#0a0c0f;--hot:#ff3d57;--ok:#3ddc84;--r:14px}
+[data-theme=light]{--bg:#f5f6f2;--s1:#fff;--s2:#eceee8;--line:#dcdfd6;--ink:#0e1114;--mute:#5d6874;--acc:#0e1114;--accink:#d6ff3a;--hot:#e0223f;--ok:#0a8a4a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.d{font-family:Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;font-weight:400;line-height:.98}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.ticker{background:var(--acc);color:var(--accink);overflow:hidden;white-space:nowrap;font-weight:700;font-size:13px;height:34px;display:flex;align-items:center}
+.ticker .lane{display:inline-flex;gap:34px;padding-left:34px;animation:tick 70s linear infinite}
+.ticker:hover .lane{animation-play-state:paused}
+.ticker b{font-family:Anton;font-weight:400;letter-spacing:.04em;margin:0 4px;font-size:15px}
+.ticker i{font-style:normal;opacity:.65;font-weight:600;margin-right:6px;text-transform:uppercase;font-size:11px}
+@keyframes tick{to{transform:translateX(-50%)}}
+header.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:auto;padding:10px 20px;display:flex;align-items:center;gap:18px}
+.logo{font-family:Anton;font-size:34px;letter-spacing:.05em;line-height:1}
+.logo span{color:var(--acc);-webkit-text-stroke:0}
+[data-theme=light] .logo span{color:var(--hot)}
+.grow{flex:1}
+.search{position:relative;max-width:360px;width:100%}
+.search input{width:100%;background:var(--s1);border:1px solid var(--line);color:var(--ink);padding:10px 14px 10px 38px;border-radius:99px;font:inherit;outline:none}
+.search input:focus{border-color:var(--acc)}
+.search svg{position:absolute;left:13px;top:11px;width:17px;height:17px;stroke:var(--mute)}
+.results{position:absolute;top:46px;left:0;right:0;background:var(--s1);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:none;box-shadow:0 20px 50px #0008}
+.results a{display:block;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.results a:hover{background:var(--s2)}
+.results small{color:var(--mute);display:block}
+.tbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--s1);display:grid;place-items:center}
+.tbtn:hover{border-color:var(--acc)}
+.rail{max-width:1240px;margin:auto;padding:0 20px 10px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.rail a{white-space:nowrap;padding:7px 14px;border-radius:99px;border:1px solid var(--line);font-weight:600;font-size:13px;color:var(--mute);transition:.15s}
+.rail a:hover{color:var(--ink);border-color:var(--ink)}
+.rail a.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.rail a.live::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--hot);margin-left:7px;vertical-align:middle;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media(max-width:700px){.search{display:none}.logo{font-size:28px}}
+</style>
+<div class="ticker"><div class="lane" id="lane"></div></div>
+<header class="top">
+ <div class="bar"><a class="logo" href="#accueil">ARÈNE<span>/</span></a><span class="grow"></span>
+  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Rechercher un club, un joueur, un match…" autocomplete="off"><div class="results" id="res"></div></div>
+  <button class="tbtn" id="theme" aria-label="Changer de thème"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div>
+ <div class="rail" id="rail"></div>
+</header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:26px 20px 70px}
+.kick{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+[data-theme=light] .kick{color:var(--hot)}
+.chip{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:99px;background:var(--acc);color:var(--accink)}
+.chip.o{background:transparent;border:1px solid currentColor;color:var(--mute)}
+.chip.h{background:var(--hot);color:#fff}
+.sec{display:flex;align-items:end;justify-content:space-between;margin:46px 0 16px;gap:12px}
+.sec h2{font-size:clamp(30px,4.4vw,50px)}
+.sec a{font-weight:700;font-size:13px;color:var(--acc);white-space:nowrap}
+[data-theme=light] .sec a{color:var(--hot)}
+.art-bg{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 85% 0%,var(--c2) 0%,transparent 55%),linear-gradient(135deg,var(--c1),#0a0c0f 120%)}
+.art-bg svg{position:absolute;inset:0;width:100%;height:100%;opacity:.28;transition:transform .6s}
+.art-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0009,transparent 55%)}
+.hero{display:grid;grid-template-columns:1.9fr 1fr;gap:18px}
+.big{position:relative;min-height:470px;border-radius:var(--r);display:flex;flex-direction:column;justify-content:flex-end;padding:30px;color:#fff;isolation:isolate}
+.big>*{position:relative;z-index:2}
+.big h1{font-size:clamp(40px,6.2vw,84px);margin:12px 0 12px;text-wrap:balance}
+.big p{max-width:56ch;margin:0 0 16px;color:#e6eaee;font-size:16px}
+.big:hover svg{transform:scale(1.06) rotate(1deg)}
+.meta{font-size:12.5px;color:var(--mute)}
+.big .meta{color:#c9d0d8}
+.now{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column}
+.now h3{font-size:24px;margin-bottom:6px}
+.now a{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:13px 0;border-top:1px solid var(--line);align-items:start}
+.now a:first-of-type{border-top:0}
+.now em{font-family:Anton;font-style:normal;font-size:28px;color:var(--acc);line-height:1}
+[data-theme=light] .now em{color:var(--hot)}
+.now b{display:block;line-height:1.3}
+.now a:hover b{text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.big{min-height:400px}}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:.2s}
+.card:hover{transform:translateY(-4px);border-color:var(--acc)}
+.card:hover .art-bg svg{transform:scale(1.08)}
+.card .art-bg{aspect-ratio:16/8.5;display:flex;align-items:flex-end;padding:12px;gap:6px}
+.card .art-bg>*{position:relative;z-index:2}
+.card .tx{padding:16px 16px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font-size:19px;line-height:1.22;font-weight:800;margin:0;text-wrap:balance}
+.card p{margin:0;color:var(--mute);font-size:14px}
+.card .meta{margin-top:auto;padding-top:6px}
+.card.wide{grid-column:span 2}
+@media(max-width:620px){.card.wide{grid-column:auto}}
+.badge{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-size:9.5px;font-weight:800;color:#fff;letter-spacing:.02em;flex:none;border:2px solid #fff3}
+.badge.s{width:24px;height:24px;font-size:8px}
+.scores{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.m{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.m .r{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;font-weight:600}
+.m .r.w{font-weight:800}
+.m .r.l{color:var(--mute)}
+.m .r b{font-family:Anton;font-weight:400;font-size:22px;min-width:20px;text-align:right}
+.m small{color:var(--mute);font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;display:flex;justify-content:space-between}
+.m.live{border-color:var(--hot)}
+.m.live small span:first-child{color:var(--hot)}
+.seg{display:inline-flex;background:var(--s1);border:1px solid var(--line);border-radius:99px;padding:4px;gap:2px}
+.seg button{background:none;border:0;padding:7px 16px;border-radius:99px;font-weight:700;font-size:13px;color:var(--mute)}
+.seg button.on{background:var(--acc);color:var(--accink)}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+table.t{width:100%;border-collapse:collapse;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;font-size:14px}
+.t th{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:right;padding:11px 10px;border-bottom:1px solid var(--line);font-weight:700}
+.t th:nth-child(2){text-align:left}
+.t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.t tr:last-child td{border:0}
+.t td:first-child{width:34px;text-align:center;color:var(--mute);font-weight:700;box-shadow:inset 3px 0 0 var(--z,transparent)}
+.t td:nth-child(2){text-align:left;font-weight:700}
+.t td:nth-child(2) div{display:flex;align-items:center;gap:10px}
+.t td.p{font-family:Anton;font-size:18px;position:relative}
+.t tr:hover td{background:var(--s2)}
+.z1{--z:var(--acc)}.z2{--z:#3b82f6}.z3{--z:#ff9f1c}.z4{--z:var(--hot)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.stat{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{font-family:Anton;font-weight:400;font-size:38px;line-height:1;display:block;color:var(--acc)}
+[data-theme=light] .stat b{color:var(--ink)}
+.stat span{color:var(--mute);font-size:12.5px}
+.fh{position:relative;border-radius:var(--r);padding:34px;overflow:hidden;margin-bottom:6px;color:#fff;--c1:#0f3d1e;--c2:#2a7d3f}
+.fh h1{font-size:clamp(56px,11vw,150px);color:transparent;-webkit-text-stroke:2px #fff;position:relative;z-index:2;margin:0}
+.fh p{position:relative;z-index:2;margin:6px 0 0;max-width:60ch;color:#dfe8e2}
+.tabs{position:sticky;top:96px;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:10px 0;background:var(--bg);scrollbar-width:none;margin-bottom:4px}
+.tabs a{white-space:nowrap;padding:9px 16px;border-radius:10px;font-weight:700;font-size:13.5px;background:var(--s1);border:1px solid var(--line);color:var(--mute)}
+.tabs a:hover{color:var(--ink)}
+.tabs a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tl{border-left:2px solid var(--line);margin:8px 0 8px 8px;padding-left:22px;display:grid;gap:18px}
+.tl div{position:relative}
+.tl div::before{content:"";position:absolute;left:-29px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--acc);border:3px solid var(--bg)}
+.tl b{display:block}
+.tl span{color:var(--mute);font-size:13px}
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:26px;color:var(--mute)}
+.empty b{color:var(--ink)}
+.empty ul{margin:8px 0 0;padding-left:18px}
+.artp{max-width:780px;margin:0 auto}
+.ahero{border-radius:var(--r);min-height:320px;padding:30px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;margin-bottom:26px}
+.ahero>*{position:relative;z-index:2}
+.ahero h1{font-size:clamp(36px,6vw,68px);margin:12px 0 8px;text-wrap:balance}
+.lead{font-size:20px;line-height:1.5;font-weight:500}
+.artp h3{font-size:24px;margin:30px 0 6px;letter-spacing:.01em}
+.artp p{color:color-mix(in srgb,var(--ink) 86%,transparent);font-size:16.5px}
+.key{background:var(--s1);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:12px;padding:18px 20px;margin:24px 0}
+.key b{font-family:Anton;font-weight:400;font-size:20px;letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:6px}
+.key ul{margin:0;padding-left:18px}
+.key li{margin:4px 0}
+.src{border-top:1px solid var(--line);margin-top:32px;padding-top:14px;color:var(--mute);font-size:13px}
+.back{font-weight:700;font-size:13px;color:var(--acc);display:inline-block;margin-bottom:14px}
+[data-theme=light] .back{color:var(--hot)}
+footer{border-top:1px solid var(--line);padding:30px 20px;text-align:center;color:var(--mute);font-size:13px}
+.hint{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--mute);font-size:13px;margin:18px 0 0}
+.hint b{color:var(--ink)}
+.sportgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.sp{border-radius:var(--r);padding:18px;min-height:110px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;font-family:Anton;text-transform:uppercase;font-size:22px;line-height:1;transition:.2s}
+.sp:hover{transform:translateY(-4px)}
+.sp small{font:600 11px Inter;opacity:.8;text-transform:none;margin-top:6px}
+</style>
+<main id="app"></main>
+<footer>ARÈNE · maquette de travail · chaque article cite ses sources · analyses et commentaires rédigés à partir de ces sources</footer>
+
+<script>
+/* ===== Données ===== */
+const COL={"PSG":"#004170","Toulouse":"#6d2a7e","Lille":"#e30613","Auxerre":"#1b5aa6","Lens":"#e0a800","Le Havre":"#1a8fd1","Monaco":"#e2231a","Angers":"#3a3a3a","Paris FC":"#1e3a6e","Le Mans":"#d62828","Strasbourg":"#0a73c6","Lorient":"#f58220","Troyes":"#1e4fa3","Lyon":"#1d4ed8","Rennes":"#d4202c","Brest":"#e30613","Marseille":"#2faee0","Nice":"#b30000"};
+const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 55% 38%)`};
+const code=n=>({"Le Havre":"HAC","Le Mans":"MAN","Paris FC":"PFC","Paris SG":"PSG","Real Madrid":"RMA","Man City":"MCI","Man United":"MUN","Bayern":"BAY","Barça":"FCB","Dortmund":"BVB","Bodø/Glimt":"BOD","Aston Villa":"AVL","Real Betis":"BET","Sl. Bratislava":"SLO","Atlético":"ATM","Club Bruges":"BRU","Stuttgart":"VFB","Shakhtar":"SHA","Fenerbahçe":"FEN","Sporting":"SCP","Liverpool":"LIV","Villarreal":"VIL","Slavia Praha":"SLA","Feyenoord":"FEY","AEK Athènes":"AEK","Galatasaray":"GAL","Napoli":"NAP","Porto":"POR","Leipzig":"RBL","PSV":"PSV","Roma":"ROM","Inter":"INT","Como":"COM","Sabah":"SAB","LASK":"LSK","Viking":"VIK","Bournemouth":"BOU","Hull City":"HUL","Crystal Palace":"CRY","Chelsea":"CHE","Tottenham":"TOT","Fulham":"FUL","Celta Vigo":"CEL","Real Sociedad":"RSO","Rayo":"RAY","Levante":"LEV","Racing Santander":"RAC","Deportivo":"DEP","Paderborn":"PAD","Mayence":"M05","Gladbach":"BMG","Leverkusen":"B04","Fribourg":"SCF","Hoffenheim":"TSG","Augsbourg":"FCA","Cologne":"KOE","Union Berlin":"FCU","Hambourg":"HSV"}[n]||n.slice(0,3).toUpperCase());
+const bd=(n,s)=>`<span class="badge ${s?"s":""}" style="background:${COL[n]||hue(n)}">${code(n)}</span>`;
+const mt=(a,x,y,b,st,o={})=>({a,x,y,b,st,...o});
+const L1_J13=[
+ mt("Toulouse",0,2,"PSG","Ven. 4 déc. · Terminé"),
+ mt("Lille",1,1,"Auxerre","Sam. 5 déc. · Terminé"),
+ mt("Lens",0,1,"Le Havre","Sam. 5 déc. · Terminé"),
+ mt("Monaco",2,1,"Angers","Sam. 5 déc. · Terminé"),
+ mt("Paris FC",0,0,"Le Mans","Sam. 5 déc. · Terminé"),
+ mt("Strasbourg",0,2,"Lorient","Sam. 5 déc. · Terminé"),
+ mt("Troyes",1,2,"Lyon","Dim. 6 déc. · Terminé"),
+ mt("Rennes",null,null,"Brest","Dim. 6 déc. · En cours",{live:1}),
+ mt("Marseille",null,null,"Nice","Dim. 6 déc. · 20h45")
+];
+const L1_J12=[
+ mt("Brest",1,0,"Paris FC","Ven. 27 nov. · Terminé"),
+ mt("Angers",2,5,"Lens","Sam. 28 nov. · Terminé"),
+ mt("PSG",2,0,"Lorient","Sam. 28 nov. · Terminé"),
+ mt("Le Mans",2,1,"Lille","Sam. 28 nov. · Terminé"),
+ mt("Lyon",1,3,"Monaco","Dim. 29 nov. · Terminé")
+];
+const L1_T=[["PSG",32,13,17],["Paris FC",24,13,10],["Lyon",23,13,6],["Monaco",23,13,5],["Lille",22,13,5],["Marseille",21,12,9],["Brest",21,12,8],["Nice",20,12,5],["Lorient",19,13,1],["Lens",17,13,4],["Toulouse",17,13,0],["Rennes",17,12,-1],["Le Mans",15,13,-5],["Strasbourg",13,13,-5],["Auxerre",12,13,-13],["Troyes",11,13,-12],["Angers",8,13,-18],["Le Havre",5,13,-16]];
+const LDC=[
+ mt("Bodø/Glimt",1,0,"LASK","Mar. 24 nov."),mt("Galatasaray",1,0,"Aston Villa","Mar. 24 nov."),mt("Arsenal",1,1,"Dortmund","Mar. 24 nov."),mt("Como",1,0,"AEK Athènes","Mar. 24 nov."),mt("Feyenoord",0,1,"Porto","Mar. 24 nov."),mt("Man City",2,2,"Napoli","Mar. 24 nov."),mt("Leipzig",3,1,"Lens","Mar. 24 nov."),mt("Real Madrid",5,1,"PSV","Mar. 24 nov."),mt("Sl. Bratislava",0,2,"Real Betis","Mar. 24 nov."),
+ mt("Sabah",1,4,"Barça","Mer. 25 nov."),mt("Slavia Praha",0,1,"Villarreal","Mer. 25 nov."),mt("Atlético",2,0,"Viking","Mer. 25 nov."),mt("Club Bruges",0,3,"Liverpool","Mer. 25 nov."),mt("Inter",2,0,"Stuttgart","Mer. 25 nov."),mt("Shakhtar",0,1,"Fenerbahçe","Mer. 25 nov."),mt("Lille",2,1,"Bayern","Mer. 25 nov."),mt("PSG",2,2,"Roma","Mer. 25 nov."),mt("Sporting",2,2,"Man United","Mer. 25 nov.")
+];
+const PL=[mt("Tottenham",1,1,"Fulham","Jeu. 3 déc."),mt("Bournemouth",0,2,"Hull City","Sam. 5 déc."),mt("Aston Villa",3,3,"Crystal Palace","Sam. 5 déc."),mt("Chelsea",3,0,"Liverpool","Sam. 5 déc.")];
+const LIGA=[mt("Racing Santander",1,2,"Deportivo","Sam. 5 déc."),mt("Rayo",2,1,"Levante","Sam. 5 déc."),mt("Villarreal",3,1,"Real Sociedad","Sam. 5 déc."),mt("Barça",4,1,"Celta Vigo","Sam. 5 déc.")];
+const BUN=[mt("Bayern",1,0,"Paderborn","Ven. 4 déc."),mt("Union Berlin",1,2,"Hambourg","Sam. 5 déc."),mt("Leverkusen",3,1,"Gladbach","Sam. 5 déc."),mt("Leipzig",1,3,"Mayence","Sam. 5 déc."),mt("Augsbourg",2,0,"Cologne","Sam. 5 déc."),mt("Fribourg",1,1,"Hoffenheim","Sam. 5 déc.")];
+
+/* ===== Articles ===== */
+const A=[
+{id:"psg-toulouse",sp:"football",lg:"ligue1",ty:"Analyse",t:"Toulouse 0-2 PSG : dixième victoire de suite, même à dix",d:"4–6 déc. 2026",c1:"#004170",c2:"#da291c",
+ sum:"Le leader a gagné au Stadium en jouant une grande partie du match en infériorité numérique.",
+ lead:"Vendredi soir, le Paris Saint-Germain s'est imposé 2-0 à Toulouse. Pour une grande partie du match, il a joué à dix. Ce succès est son dixième d'affilée en championnat.",
+ secs:[["Le match","Le PSG a tenu son match malgré l'infériorité numérique et a signé sa 10e victoire consécutive en Ligue 1. Le score final est de 0-2."],["Ce que disent les chiffres","Après 13 journées, Paris compte 32 points, une différence de buts de +17 et huit points d'avance sur le Paris FC. Son bilan est de 10 victoires, 2 nuls et 1 défaite, avec 29 buts marqués et 12 encaissés."],["Lecture ARÈNE","Dix victoires de suite sur 13 matchs, cela veut dire que les trois matchs sans victoire (2 nuls, 1 défaite) datent forcément du tout début de saison. Depuis, le PSG a pris le rythme d'un champion : il s'est même imposé 3-2 à Nice, puis 2-0 contre Lorient avant ce déplacement."],["La suite","Samedi prochain, le PSG reçoit le Paris FC, son dauphin au classement. Une victoire creuserait l'écart à onze points. En Ligue des champions, Paris a calé contre la Roma (2-2) mais reste deuxième avec 13 points."]],
+ key:["10e victoire de suite en L1","32 pts, +17 de différence de buts","8 pts d'avance sur le Paris FC, reçu samedi prochain"],src:"Footeo (bilan J13) · Maxifoot (classement) · PSG.fr · UEFA.com"},
+{id:"bilan-j13",sp:"football",lg:"ligue1",ty:"Résultat",t:"J13 : Monaco sur le podium, le Paris FC cale, Le Havre gagne enfin",d:"5 déc. 2026",c1:"#e2231a",c2:"#f5b800",
+ sum:"Samedi a rebattu les cartes : doublé d'Abline, 29 tirs lillois pour un nul, premier succès havrais.",
+ lead:"La soirée de samedi a bousculé le haut du classement : le Paris FC a été accroché au Mans, Monaco s'est installé sur le podium et Le Havre a décroché sa première victoire de la saison.",
+ secs:[["Le haut du tableau","Le Paris FC a eu 73 % de possession face au Mans sans trouver la faille (0-0). Il garde la 2e place, mais Marseille et Brest, qui jouent dimanche, peuvent le rattraper. Monaco, vainqueur 2-1 d'Angers grâce à un doublé de Matthis Abline (dont le but de la victoire à la 89e), grimpe sur le podium."],["Les frustrés","Lille a tiré 29 fois contre Auxerre sans gagner (1-1) : une domination offensive complète qui ne rapporte qu'un point."],["Les heureux","Lorient s'impose 2-0 à Strasbourg grâce à un doublé de Mamadou Koné et remonte à la 9e place. Le Havre l'emporte 1-0 à Lens sur une tête de Vincent Sasso : sa première victoire de la saison."],["Lecture ARÈNE","Lille (29 tirs pour un point) et le Paris FC (73 % de possession, aucun but) illustrent la même chose : en Ligue 1, dominer ne suffit pas, il faut convertir. Pendant ce temps, Monaco et Lorient gagnent en étant plus efficaces."]],
+ key:["Monaco 2-1 Angers : Abline double (89e)","Paris FC 0-0 Le Mans, 73 % de possession","Le Havre : 1re victoire de la saison, à Lens","Lorient 2-0 à Strasbourg (doublé de Koné)"],src:"Footeo (classement Ligue 1, 5 déc.) · Maxifoot"},
+{id:"lyon-troyes",sp:"football",lg:"ligue1",ty:"Résultat",t:"Troyes 1-2 Lyon : l'OL rebondit et s'invite sur le podium",d:"6 déc. 2026",c1:"#1d4ed8",c2:"#c7102e",
+ sum:"Après sa défaite face à Monaco, Lyon s'impose à Troyes et prend provisoirement la 3e place.",
+ lead:"Une semaine après sa défaite 1-3 contre Monaco à domicile, Lyon s'est repris à Troyes (1-2) et s'empare provisoirement de la troisième place.",
+ secs:[["Le résultat","Grâce à ce succès à l'Aube, l'Olympique Lyonnais passe à 23 points après 13 journées (7 victoires, 2 nuls, 4 défaites, 19 buts marqués, 13 encaissés). Troyes reste 16e."],["Le contexte","Lyon avait perdu 1-3 contre Monaco le 29 novembre. Le club a aussi changé d'entraîneur début novembre : Paulo Fonseca a démissionné le 4 novembre alors que l'OL était 3e."],["Côté Troyes","L'ESTAC, propriété du City Football Group, est privé de directeur sportif depuis le 16 octobre et abordera le marché d'hiver dans cette situation. Avec 11 points, il est dans la zone de barrage."],["Lecture ARÈNE","Avec quatre défaites en 13 journées mais une 3e place, Lyon reste dans la course malgré le changement d'entraîneur. Pour confirmer, il faudra enchaîner : la prochaine victoire dira si cette réaction est un simple rebond."]],
+ key:["OL 3e provisoire avec 23 pts","Bilan : 7 V, 2 N, 4 D","Troyes : 11 pts, 16e"],src:"Maxifoot (classement provisoire) · Wikipedia (saison 2026-27) · Mercato Minute"},
+{id:"monaco",sp:"football",lg:"ligue1",ty:"Analyse",t:"Monaco : Abline sauve l'ASM, deux succès de suite sous Filipe Luís",d:"5 déc. 2026",c1:"#e2231a",c2:"#7a0d12",
+ sum:"Menée-marquée, l'AS Monaco a arraché son succès à la 89e et se hisse en haut du tableau.",
+ lead:"Face à Angers, l'AS Monaco a gagné 2-1 samedi grâce à un doublé de Matthis Abline, dont le but décisif à la 89e minute. C'est un deuxième succès de suite après le 3-1 à Lyon.",
+ secs:[["Le match","Angers avait ouvert le score très tôt, par El Ouazzani à la 6e minute. Abline a égalisé à la 25e, puis donné la victoire aux siens à la 89e."],["Un club remanié","Monaco a changé d'entraîneur cet été : Sébastien Pocognoli a été remercié le 1er juin et le Brésilien Filipe Luís est arrivé le 6 juillet. Après 13 journées, l'ASM compte 6 victoires, 5 nuls et 2 défaites."],["Lecture ARÈNE","Cinq matchs nuls en 13 journées : Monaco a laissé beaucoup de points en route. Ses deux dernières sorties (3-1 à Lyon, 2-1 contre Angers) donnent six points qui comptent double, car elles le font passer au contact de la 2e place."]],
+ key:["Doublé d'Abline : 25e et 89e","23 pts, 3e/4e selon le résultat de Lyon","Filipe Luís entraîneur depuis le 6 juillet"],src:"Maxifoot · Footeo · Wikipedia (Ligue 1 2026-27) · Ligue1.com"},
+{id:"bas",sp:"football",lg:"ligue1",ty:"Analyse",t:"Bas de tableau : Le Havre respire, Angers s'enfonce",d:"6 déc. 2026",c1:"#7a0d12",c2:"#222",
+ sum:"Le dernier a gagné pour la première fois. Les trois derniers se tiennent en 6 points.",
+ lead:"Avec la victoire du Havre à Lens, la lutte pour le maintien reprend des couleurs : le dernier compte 5 points, l'avant-dernier 8, et Troyes, 16e, 11.",
+ secs:[["La situation","Après 13 journées : Troyes (11 pts), Angers (8 pts) et Le Havre (5 pts) ferment la marche. Auxerre, 15e, a 12 points et une différence de buts de -13."],["Angers, le plus inquiétant","Les Angevins ont perdu 2-5 contre Lens le 28 novembre puis 1-2 à Monaco, malgré un but marqué très tôt par El Ouazzani. Leur différence de buts est de -18, la pire du championnat. Stéphane Gilli est à la tête de l'équipe depuis le 9 juin."],["Le Havre, un premier souffle","Le HAC a battu Lens 1-0 sur une tête de Vincent Sasso. Il reste dernier, à trois points d'Angers, mais la victoire, la première de sa saison, relance la course au maintien."],["Lecture ARÈNE","Avec seulement quatre points entre le 14e et le 18e... non : il y a huit points entre Strasbourg (13) et Le Havre (5). La lutte est donc ouverte pour trois places seulement : le Havre doit refaire 6 points sur Troyes pour sortir du barrage."]],
+ key:["Le Havre 5 pts (1 victoire)","Angers 8 pts, -18 de différence de buts","Troyes 11 pts, sans directeur sportif depuis le 16 octobre"],src:"Footeo · Maxifoot · Wikipedia · Mercato Minute"},
+{id:"om-nice",sp:"football",lg:"ligue1",ty:"Avant-match",t:"Marseille-Nice ce soir : le choc pour accrocher le podium",d:"6 déc. 2026 · 20h45",c1:"#2faee0",c2:"#b30000",
+ sum:"L'OM peut revenir à hauteur du Paris FC. Nice cherche à rebondir après sa défaite contre le PSG.",
+ lead:"Ce soir à 20h45, Marseille reçoit Nice pour clôturer la 13e journée. Les deux équipes sont séparées d'un point, et la 2e place est à portée de l'OM.",
+ secs:[["Où en sont-ils","Marseille a 21 points en 12 matchs (+9 de différence de buts), Nice 20 en 12 (+5). Une victoire ferait passer l'OM à 24 points, autant que le Paris FC."],["Le contexte de l'OM","Marseille a perdu 2-3 contre Le Mans le 22 novembre, puis a bien réagi lors de la J12. Le club a aussi changé d'entraîneur cet été, Habib Beye ayant été remercié le 30 juin."],["Le contexte de Nice","Nice a perdu 2-3 à domicile contre le PSG le 21 novembre. Les Aiglons sont 7es, à deux points du top 5."],["À surveiller","Rennes-Brest se joue en parallèle : Brest, à 21 points en 12 matchs, peut aussi rejoindre le Paris FC en cas de victoire."]],
+ key:["OM 21 pts (12 m.), Nice 20 pts (12 m.)","Un succès marseillais = 24 pts, comme le Paris FC","Coup d'envoi 20h45"],src:"Footeo (classement J13) · PSG.fr (J11, J12) · Wikipedia (Ligue 1 2026-27)"},
+{id:"stats-l1",sp:"football",lg:"ligue1",ty:"Chiffres",t:"Ligue 1 2026-27 : les chiffres d'un début de saison",d:"6 déc. 2026",c1:"#0f3d1e",c2:"#d6ff3a",
+ sum:"Le PSG fuit, Troyes marque beaucoup (dans les deux sens), les gros scores s'enchaînent.",
+ lead:"Treize journées plus tard, quelques repères pour comprendre la saison de Ligue 1.",
+ secs:[["Les plus gros scores","Marseille 4-0 Strasbourg (21 août), Lyon 4-0 Rennes (19 septembre), Brest 5-1 Angers (10 octobre) et Strasbourg 5-1 Auxerre (1er novembre) sont les plus larges succès à domicile. Le match le plus prolifique reste Troyes 2-6 Strasbourg (6 septembre)."],["Le meilleur buteur","A. Gouiri est en tête du classement des buteurs avec 9 buts."],["Les entraîneurs","Plusieurs bancs ont changé avant même le début de la saison : Auxerre (Will Still), Monaco (Filipe Luís), Angers (Stéphane Gilli), Nice (Olivier Pantaloni). Lyon a changé en cours de route, avec la démission de Paulo Fonseca le 4 novembre."]],
+ key:["Meilleur buteur : A. Gouiri, 9 buts","Plus gros score : Troyes 2-6 Strasbourg","PSG : 32 pts, 10 victoires"],src:"Wikipedia (Ligue 1 2026-27) · Ligue1direct.com"},
+{id:"ldc-j5",sp:"football",lg:"europe",ty:"Europe",t:"Ligue des champions J5 : le Real impérial, Lille fait tomber le Bayern",d:"24–25 nov. 2026",c1:"#0b1d5c",c2:"#3b82f6",
+ sum:"Le Real Madrid est seul en tête avec 15 points. Le PSG est accroché par la Roma, Lens s'incline à Leipzig.",
+ lead:"La cinquième journée de la phase de ligue a offert un sommet : le Real Madrid, large vainqueur du PSV (5-1), est seul en tête avec le maximum de points, 15.",
+ secs:[["Les Français","Le Paris SG, accroché au Parc des Princes par la Roma (2-2), reste 2e avec 13 points. Lille a signé l'exploit de la soirée en battant le Bayern Munich (2-1). Lens a perdu 3-1 à Leipzig et se retrouve 34e du classement."],["Les grandes affiches","Arsenal a été tenu en échec par Dortmund (1-1), Manchester City a fait match nul 2-2 contre Naples, Liverpool s'est imposé 3-0 à Bruges, le FC Barcelone a gagné 4-1 chez Sabah, l'Inter a battu Stuttgart 2-0 et l'Atlético s'est relancé en battant Viking 2-0. Manchester United et le Sporting se sont neutralisés (2-2)."],["Lecture ARÈNE","Deux points d'écart seulement entre le Real (15) et le PSG (13) : la première place est encore à prendre. Mais pour Lille et Lens, l'enjeu est ailleurs : savoir si les victoires et défaites de cette semaine suffisent pour une place de barragiste ou une qualification directe."]],
+ key:["Real Madrid : 15 pts, seul en tête","PSG : 13 pts, 2e (2-2 contre la Roma)","Lille 2-1 Bayern ; Lens 1-3 Leipzig (34e)"],src:"UEFA.com · CNews · Sports Infos (classement J5)"},
+{id:"pl-bilan",sp:"football",lg:"pl",ty:"Résultat",t:"Premier League : Chelsea terrasse Liverpool, Hull City fait le coup à Bournemouth",d:"5 déc. 2026",c1:"#1a237e",c2:"#e91e63",
+ sum:"Samedi a vu un 3-0 de Chelsea contre Liverpool, un 3-3 spectaculaire à Villa Park et la victoire de Hull à Bournemouth.",
+ lead:"Cette journée de Premier League a livré des scores marquants : Chelsea a battu Liverpool 3-0 à Stamford Bridge, Aston Villa et Crystal Palace se sont quittés sur un 3-3, et le promu Hull City a gagné 2-0 à Bournemouth.",
+ secs:[["Les résultats","Chelsea 3-0 Liverpool · Aston Villa 3-3 Crystal Palace · Bournemouth 0-2 Hull City · Tottenham 1-1 Fulham (jeudi 3 décembre). Manchester City affrontait Brentford en parallèle (0-0 après 25 minutes sur notre dernière source)."],["Hull City, le trouble-fête","SofaScore a consacré un article à Hull, devenu « le bourreau des géants » de Premier League. Ce nouveau succès à Bournemouth s'ajoute à cette réputation."],["Manchester United en difficulté","SofaScore titrait cette semaine « quand on pense que ça ne peut pas empirer » sur la saison de Manchester United en Premier League. Eurosport estime d'ailleurs que, vu la situation du club, Noussair Mazraoui pourrait être tenté de partir cet hiver."],["Le décor","Arsenal avait été sacré champion en mai 2026, pour la première fois en 22 ans. Erling Haaland avait terminé meilleur buteur (27 buts) la saison dernière."],["Prochaine journée","Le 12 décembre : Arsenal-Bournemouth, Brighton-Everton, Liverpool-Leeds et Manchester City-Chelsea (17h30)."]],
+ key:["Chelsea 3-0 Liverpool","Aston Villa 3-3 Crystal Palace","Hull City s'impose à Bournemouth (0-2)"],src:"Football Web Pages · SofaScore · Wikipedia (PL 2025-26) · Eurosport"},
+{id:"liga",sp:"football",lg:"etranger",ty:"Liga",t:"Liga : le Barça s'impose 4-1 contre le Celta, la bataille avec le Real continue",d:"5 déc. 2026",c1:"#a50044",c2:"#004d98",
+ sum:"Barcelone a repris sa marche en avant. Le Real Madrid reste à six points à l'issue de la 14e journée.",
+ lead:"Le FC Barcelone a battu le Celta Vigo 4-1 samedi au Camp Nou, au cours de la 15e journée de Liga. Un succès qui conforte sa position de leader.",
+ secs:[["Les résultats","Barcelone 4-1 Celta Vigo · Villarreal 3-1 Real Sociedad · Rayo Vallecano 2-1 Levante · Racing Santander 1-2 Deportivo."],["Le duel","Lors de la 14e journée, le Barça avait écrasé le Deportivo 5-1. Les médias indiquaient alors que le Real Madrid avait six points de retard sur Barcelone. Pourtant, le Real avait remporté le Clasico (2-1, doublé de Kylian Mbappé) au Camp Nou le 25 octobre."],["Lecture ARÈNE","Un Clasico gagné mais six points de retard six semaines plus tard : le Real a gagné la bataille directe, mais le Barça gagne la guerre des matchs ordinaires avec des scores fleuves (5-1, 4-1)."]],
+ key:["Barça 4-1 Celta Vigo","Villarreal 3-1 Real Sociedad","Real 6 points derrière avant la J15"],src:"FBref (résultats du 5 déc.) · Katadata (classement J14) · Maxifoot (Clasico)"},
+{id:"bundes",sp:"football",lg:"etranger",ty:"Bundesliga",t:"Bundesliga J12 : Schick signe un triplé, Bayern gagne sans Kane",d:"4–5 déc. 2026",c1:"#c8102e",c2:"#111",
+ sum:"Leverkusen écrase Gladbach, Hambourg s'impose à Union et le Bayern gagne 1-0 malgré ses blessés.",
+ lead:"La 12e journée de Bundesliga a vu le Bayern l'emporter sur le fil contre Paderborn (1-0) et Leverkusen s'offrir un succès net avec un triplé de Patrik Schick.",
+ secs:[["Les résultats","Bayern 1-0 Paderborn · Leverkusen 3-1 Gladbach · Augsbourg 2-0 Cologne · Union Berlin 1-2 Hambourg · Leipzig 1-3 Mayence · Fribourg 1-1 Hoffenheim. Schalke-Dortmund est programmé ce dimanche à 14h30."],["Schick en héros","Mené après l'ouverture du score de Wael Mohya pour Gladbach, Leverkusen a renversé le match : Patrik Schick, entré en cours de jeu, a signé un triplé en fin de rencontre."],["Union Berlin, début raté","Jess Thorup n'a pas pu gagner pour ses débuts à la tête d'Union : Nicolás Capaldo a donné la victoire à Hambourg tard dans le match."],["Le Bayern diminué","Harry Kane, victime d'une rupture d'un ligament de la cheville droite, est absent jusqu'au printemps. Sky Germany révèle qu'Eric Choupo-Moting serait ouvert à un retour au club."]],
+ key:["Schick : triplé en entrant en cours de match","Kane absent jusqu'au printemps","Schalke-Dortmund : dimanche 14h30"],src:"Bundesliga.com · Eurosport (mercato du 30 nov.)"},
+{id:"seriea",sp:"football",lg:"etranger",ty:"Serie A",t:"Serie A : ce qu'on sait à ce stade",d:"Déc. 2026",c1:"#003a70",c2:"#3aa0ff",
+ sum:"Fiorentina en difficulté, Atalanta 10e, la Juve en Coppa Italia : un panorama rapide.",
+ lead:"Notre collecte sur la Serie A 2026-27 est encore partielle : voici les éléments solides trouvés, en attendant un suivi complet journée par journée.",
+ secs:[["Fiorentina inquiète","Selon le Corriere dello Sport, la Fiorentina, 16e de Serie A, n'est pas totalement satisfaite du rendement de David De Gea et serait prête à lui ouvrir la porte cet hiver ou l'été prochain."],["L'Atalanta en quête de renforts","10e de Serie A, l'Atalanta aurait des contacts avec Sergio Ramos, libre depuis janvier, selon le Corriere di Bergamo."],["La Coppa Italia","La Juventus a battu Sassuolo 2-1 le 3 décembre grâce à un penalty de Kolo Muani et s'est qualifiée."],["En Europe","Côme a battu l'AEK Athènes 1-0 et l'Inter s'est imposée 2-0 contre Stuttgart lors de la J5 de Ligue des champions."]],
+ key:["Fiorentina 16e, Atalanta 10e","Juve qualifiée en Coppa Italia","Classement complet : à venir"],src:"Eurosport (infos mercato) · SofaScore · UEFA.com"},
+{id:"bleus",sp:"football",lg:"bleus",ty:"Bleus",t:"Équipe de France : l'ère Zidane, entre Ligue des nations et Euro 2028",d:"6 déc. 2026",c1:"#0b2a6e",c2:"#e30613",
+ sum:"Zidane a succédé à Deschamps. Quart de finale contre l'Espagne en mars, tirage des qualifs de l'Euro aujourd'hui.",
+ lead:"Depuis le 28 juillet 2026, Zinédine Zidane dirige l'équipe de France, pour un contrat de quatre ans. Les Bleus avaient atteint les demi-finales de la Coupe du monde.",
+ secs:[["Le contexte","La France met le cap sur l'Euro 2028, organisé au Royaume-Uni et en Irlande. Le tirage au sort des éliminatoires a lieu ce dimanche 6 décembre à Belfast."],["La Ligue des nations","Les Bleus ont terminé en tête de leur groupe devant la Belgique, après une lourde défaite 3-1 en Italie. Le 15 novembre, ils se sont imposés 2-1 contre la Turquie (but contre son camp de Topçu puis but d'Éli Junior Kroupi à la 80e), mais Zidane s'est dit « pas très content du contenu » du match. Les Bleus affronteront l'Espagne en quart de finale en mars."],["Du sang neuf","Éli Junior Kroupi et Pablo Pagis, champions de Ligue 2 avec Lorient en 2025, ont connu leurs premières sélections en novembre."],["Les Bleues","L'équipe de France féminine a terminé 2026 sur un succès 4-0 contre le Maroc à Sochaux (samedi 5 décembre), avec un doublé de Liana Joseph pour sa première titularisation. Le tirage de la Coupe du monde 2027 aura lieu six jours plus tard."]],
+ key:["Zidane sélectionneur depuis le 28 juillet (4 ans)","Quart de finale de LDN contre l'Espagne (mars 2027)","Tirage des qualifs Euro 2028 : aujourd'hui"],src:"UEFA.com · Ici (France Bleu) · Radio Sports · Ouest-France · FFF"},
+{id:"mercato-psg",sp:"football",lg:"mercato",ty:"Rumeur",t:"PSG : un ailier gauche ciblé pour janvier",d:"Déc. 2026",c1:"#004170",c2:"#da291c",
+ sum:"Avec Kvaratskhelia et Doué blessés longtemps, Paris cherche du renfort sur l'aile.",
+ lead:"Selon Mercato Minute, le Paris Saint-Germain a identifié un nouvel ailier gauche en vue du mercato d'hiver 2027.",
+ secs:[["Le contexte","Le PSG est plombé par les blessures de longue durée de Khvicha Kvaratskhelia et de Désiré Doué. Le club chercherait donc à remplacer sa star géorgienne sur le couloir gauche."],["Fiabilité","Rumeur. Aucun nom n'est confirmé dans notre source, et le club n'a rien annoncé."]],
+ key:["Kvaratskhelia et Doué blessés longtemps","Pas de nom confirmé"],src:"Mercato Minute"},
+{id:"mercato-barca",sp:"football",lg:"mercato",ty:"Rumeur",t:"Barça : « nous devons vendre » avant d'acheter en janvier",d:"Déc. 2026",c1:"#a50044",c2:"#004d98",
+ sum:"Le club catalan doit d'abord alléger sa masse salariale. Balde estimé à 40 M€, Upamecano suivi.",
+ lead:"Le FC Barcelone souhaite recruter un ou deux joueurs en janvier, mais doit d'abord vendre pour financer ces arrivées, selon TopMercato.",
+ secs:[["Qui peut partir","Alejandro Balde, sous contrat jusqu'en juin 2028, fait partie des joueurs dont le départ est envisagé. Sa vente est estimée à 40 M€ ; Manchester United, la Juventus et la Roma ont été associés au dossier."],["Qui peut arriver","Selon Sport et Sky Germany, le Barça s'intéresse à Dayot Upamecano (Bayern Munich) pour la saison prochaine. Liverpool et le Real Madrid seraient aussi sur le coup. Sa clause libératoire serait de 65 M€ à l'été 2027."],["Fiabilité","Rumeurs rapportées par des médias, aucune confirmation officielle."]],
+ key:["Balde : vente estimée à 40 M€","Upamecano : clause de 65 M€ à l'été 2027"],src:"TopMercato · Eurosport (infos mercato du 4 déc.)"},
+{id:"mercato-5",sp:"football",lg:"mercato",ty:"Rumeur",t:"Mercato en 5 infos : Choupo-Moting, Endrick, Ramos, Mazraoui, Baldé",d:"30 nov.–4 déc. 2026",c1:"#111",c2:"#d6ff3a",
+ sum:"Retour de Choupo au Bayern, Endrick bloqué par le Real, Ramos vers Bergame : le point sur les rumeurs.",
+ lead:"À quelques semaines de l'ouverture du mercato d'hiver, voici les pistes qui circulent dans la presse.",
+ secs:[["Choupo-Moting – Bayern","Avec Harry Kane absent jusqu'au printemps (ligament de la cheville), le Bayern pourrait voir revenir Eric Choupo-Moting, 37 ans, libre en janvier à la fin de son contrat aux New York Red Bulls. Source : Sky Germany."],["Endrick – Real Madrid","Selon AS, le Real a refusé tout départ d'Endrick cet hiver. Le nom du joueur avait circulé autour de Marseille."],["Sergio Ramos – Atalanta","L'ancien défenseur, libre depuis janvier, aurait des touches avec l'Atalanta (Corriere di Bergamo)."],["Mazraoui – Fenerbahçe","Le club turc piste le défenseur de Manchester United, qui pourrait être tenté de partir vu la situation de son club."],["Baldé – Milan","Selon le quotidien Sport, l'AC Milan tente d'enrôler Alejandro Baldé."],["Fiabilité","Toutes ces informations restent des rumeurs. Aucune n'est confirmée officiellement."]],
+ key:["Choupo-Moting : ouvert à un retour au Bayern","Endrick : le Real refuse tout départ","Ramos : touches à l'Atalanta"],src:"Eurosport (5 infos mercato du 30 nov. et du 4 déc.) · Mercato Minute"},
+{id:"lens-mercato",sp:"football",lg:"ligue1",ty:"Analyse",t:"Lens : un mercato bénéficiaire de 44 M€ et un trou d'air",d:"6 déc. 2026",c1:"#e0a800",c2:"#b30000",
+ sum:"Sangaré vendu 48 M€, mais les Sang et Or ont perdu à Leipzig puis contre Le Havre.",
+ lead:"Vainqueur de la Coupe de France 2025-26, le RC Lens traverse une période compliquée : 10e de Ligue 1 avec 17 points.",
+ secs:[["Les résultats récents","Défaite 3-1 à Leipzig en Ligue des champions, 5-2 à Angers lors de la J12 (score dans le sens Angers 2-5 Lens, donc une victoire !) puis défaite 0-1 contre Le Havre, dernier du classement, en J13."],["Le mercato","Le bilan de l'été est de 27 M€ de dépenses pour 71,2 M€ de recettes, soit un solde positif de 44,2 M€. La vente de Mamadou Sangaré (48 M€) en est la pièce maîtresse. Parmi les arrivées : Yacine Titraoui (8 M€), Michał Skóraś (6 M€)."],["Lecture ARÈNE","Le club a gagné de l'argent sur le marché, mais Lens est 10e et vient de perdre contre le dernier. L'enjeu d'un mercato aussi bénéficiaire est de réinvestir en janvier."]],
+ key:["10e, 17 pts","Mercato : +44,2 M€","Lens a battu Angers 5-2 en J12"],src:"RCLensois.fr (bilan mercato) · UEFA.com · Footeo · PSG.fr"}
+];
+// Corrections de texte fautif ci-dessus
+A.find(a=>a.id==="lens-mercato").secs[0][1]="Défaite 3-1 à Leipzig en Ligue des champions, victoire 5-2 à Angers lors de la J12, puis défaite 0-1 contre Le Havre, dernier du classement, en J13.";
+A.find(a=>a.id==="bas").secs[3][1]="Il y a huit points entre Strasbourg (13) et Le Havre (5). La lutte pour éviter le barrage (16e) se joue entre Troyes, Angers et Le Havre : pour sortir de la zone rouge, le Havre devra refaire six points sur Troyes.";
+
+/* ===== Autres sports (v1) ===== */
+const OTHER=[
+{id:"abudhabi",sp:"f1",ty:"Formule 1",t:"Abu Dhabi : dernier Grand Prix de la saison 2026",d:"6 déc. 2026",c1:"#6b0f1a",c2:"#ff3d57",sum:"La 23e et dernière manche se dispute ce dimanche à Yas Marina.",lead:"Le Grand Prix d'Abu Dhabi, 23e manche du championnat, est programmé ce dimanche 6 décembre, départ à 17h heure locale, sur 58 tours.",secs:[["Le contexte","Max Verstappen est le tenant du titre de l'épreuve (vainqueur en 2025 devant Oscar Piastri) et partage avec Lewis Hamilton le record de victoires à Abu Dhabi, cinq chacun avant cette édition."],["À compléter","Podium, stratégies et bilan de la saison seront ajoutés dès l'arrivée de la course."]],key:["58 tours, départ 17h locale","Dernière course de la saison"],src:"FormulaOneHistory.com"},
+{id:"top14",sp:"rugby",ty:"Rugby",t:"Top 14 : l'UBB écrase Montpellier malgré une vingtaine d'absents",d:"Nov. 2026",c1:"#0c2340",c2:"#7aa6d9",sum:"Succès bonifié 40-10 des Girondins.",lead:"Avec une vingtaine de joueurs absents, l'Union Bordeaux-Bègles a pourtant dominé Montpellier (40-10) lors de la 10e journée.",secs:[["Le match","Le bonus offensif était virtuellement acquis dès la mi-temps ; les hommes de Yannick Bru ont déroulé en seconde période."]],key:["40-10, victoire à 5 points"],src:"RugbyPass"},
+{id:"bulls",sp:"basket",ty:"NBA",t:"Les Bulls effacent 17 points de retard et battent les Knicks",d:"2 déc. 2026",c1:"#7a0d12",c2:"#f5b800",sum:"Chicago s'impose 123-117 face à New York.",lead:"Les Chicago Bulls, menés de 17 points, ont renversé les New York Knicks pour s'imposer 123-117.",secs:[["À creuser","Points marquants, meilleurs scoreurs et impact au classement à venir."]],key:["123-117 après avoir été menés de 17 points"],src:"SofaScore"}
+];
+const ALL=[...A,...OTHER];
+const SPORTS=[{id:"football",n:"Football",c:"#0f6b34",live:1},{id:"f1",n:"Formule 1",c:"#8c1020"},{id:"rugby",n:"Rugby",c:"#14315c"},{id:"basket",n:"Basket",c:"#a94a10"},{id:"tennis",n:"Tennis",c:"#4a7a1d"},{id:"cyclisme",n:"Cyclisme",c:"#7a5a00"},{id:"handball",n:"Handball",c:"#5a2a8a"},{id:"moto",n:"MotoGP",c:"#8a1d4a"},{id:"golf",n:"Golf",c:"#1d6a5a"},{id:"athle",n:"Athlétisme",c:"#2a4aa0"},{id:"hiver",n:"Sports d'hiver",c:"#2a7aa0"},{id:"combat",n:"Combat",c:"#600"}];
+const TABS=[["football","À la une"],["football-ligue1","Ligue 1"],["football-pl","Premier League"],["football-europe","Europe"],["football-etranger","Liga · Bundes · Serie A"],["football-bleus","Bleus"],["football-mercato","Mercato"]];
+
+/* ===== Composants ===== */
+const pitch=`<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="2"><rect x="10" y="10" width="380" height="200" rx="4"/><path d="M200 10v200"/><circle cx="200" cy="110" r="34"/><rect x="10" y="60" width="52" height="100"/><rect x="338" y="60" width="52" height="100"/><rect x="10" y="85" width="20" height="50"/><rect x="370" y="85" width="20" height="50"/><circle cx="200" cy="110" r="3" fill="#fff"/></svg>`;
+const sty=a=>`style="--c1:${a.c1};--c2:${a.c2}"`;
+const card=(a,wide)=>`<a class="card ${wide?"wide":""}" href="#art-${a.id}"><div class="art-bg" ${sty(a)}>${pitch}<span class="chip ${a.ty==="Rumeur"?"h":""}">${a.ty}</span></div><div class="tx"><h3>${a.t}</h3><p>${a.sum}</p><div class="meta">${a.d}</div></div></a>`;
+const match=m=>{const f=m.x!==null,w1=f&&m.x>m.y,w2=f&&m.y>m.x;return `<div class="m ${m.live?"live":""}"><div class="r ${w1?"w":w2?"l":""}">${bd(m.a)}<span>${m.a}</span><b>${f?m.x:"–"}</b></div><div class="r ${w2?"w":w1?"l":""}">${bd(m.b)}<span>${m.b}</span><b>${f?m.y:"–"}</b></div><small><span>${m.st}</span></small></div>`};
+const scores=l=>`<div class="scores">${l.map(match).join("")}</div>`;
+const table=()=>`<table class="t"><thead><tr><th>#</th><th>Club</th><th>J</th><th>Diff</th><th>Pts</th></tr></thead><tbody>${L1_T.map((r,i)=>`<tr class="${i===0?"z1":i<5?"z2":i===15?"z3":i>15?"z4":""}"><td>${i+1}</td><td><div>${bd(r[0],1)}${r[0]}</div></td><td>${r[2]}</td><td>${r[3]>0?"+":""}${r[3]}</td><td class="p">${r[1]}</td></tr>`).join("")}</tbody></table><div class="legend"><span><i style="background:var(--acc)"></i>Leader</span><span><i style="background:#3b82f6"></i>Top 5</span><span><i style="background:#ff9f1c"></i>Barragiste (16e)</span><span><i style="background:var(--hot)"></i>Relégables</span></div><div class="meta" style="margin-top:8px">Classement provisoire au 6 déc., avant Rennes-Brest et Marseille-Nice. Rennes, Nice, Marseille et Brest ont un match de moins.</div>`;
+const sec=(t,more)=>`<div class="sec"><h2 class="d">${t}</h2>${more?`<a href="#${more[0]}">${more[1]} →</a>`:""}</div>`;
+const arts=(lg,max)=>{const l=A.filter(a=>a.lg===lg);return `<div class="grid">${l.slice(0,max||99).map((a,i)=>card(a,i===0&&l.length>2)).join("")}</div>`};
+const tabs=cur=>`<div class="tabs">${TABS.map(t=>`<a href="#${t[0]}" class="${t[0]===cur?"on":""}">${t[1]}</a>`).join("")}</div>`;
+const fhead=(t,p)=>`<div class="fh art-bg">${pitch}<h1 class="d">${t}</h1><p>${p}</p></div>`;
+
+/* ===== Pages ===== */
+let J="13";
+function home(){
+ const u=A[0], now=[A[1],A[6],A[7],A[11]];
+ return `<div class="hero"><a class="big art-bg" href="#art-${u.id}" ${sty(u)}>${pitch}<span class="kick"><span class="chip h">À la une</span> ${u.ty}</span><h1 class="d">${u.t}</h1><p>${u.sum}</p><div class="meta">${u.d}</div></a>
+ <div class="now"><h3 class="d">En ce moment</h3>${now.map((a,i)=>`<a href="#art-${a.id}"><em>${i+1}</em><div><span class="kick">${a.ty}</span><b>${a.t}</b></div></a>`).join("")}</div></div>
+ ${sec("Les scores du week-end",["football-ligue1","Tout voir"])}${scores(L1_J13.slice(0,6))}
+ ${sec("Football · à la une",["football","Le hub football"])}<div class="grid">${[A[2],A[3],A[6],A[8],A[11],A[13]].map(a=>card(a)).join("")}</div>
+ ${sec("Tous les sports")}<div class="sportgrid">${SPORTS.map(s=>`<a class="sp" href="#${s.id}" style="background:linear-gradient(145deg,${s.c},#0a0c0f 130%)">${s.n}<small>${s.id==="football"?"Hub complet · 7 rubriques":ALL.some(a=>a.sp===s.id)?"Premiers articles":"Bientôt"}</small></a>`).join("")}</div>
+ ${sec("Autres sports",null)}<div class="grid">${OTHER.map(a=>card(a)).join("")}</div>`;
+}
+function foot(tab){
+ let h=`${fhead("Football","Ligue 1, Premier League, Europe, Bleus, mercato : tout le foot, avec des analyses.")}${tabs(tab)}`;
+ if(tab==="football"){
+  h+=`<div class="hero" style="margin-top:12px"><a class="big art-bg" href="#art-${A[0].id}" ${sty(A[0])}>${pitch}<span class="chip">${A[0].ty}</span><h1 class="d">${A[0].t}</h1><p>${A[0].sum}</p><div class="meta">${A[0].d}</div></a><div class="now"><h3 class="d">Ligue 1 · top 5</h3>${L1_T.slice(0,5).map((r,i)=>`<a href="#football-ligue1"><em>${i+1}</em><div><b>${r[0]}</b><span class="meta">${r[1]} pts · ${r[2]} matchs · ${r[3]>0?"+":""}${r[3]}</span></div></a>`).join("")}</div></div>
+  ${sec("Ligue 1 · J13",["football-ligue1","Classement & résultats"])}${scores(L1_J13)}
+  ${sec("Les analyses")}<div class="grid">${A.filter(a=>a.sp==="football").slice(1,11).map(a=>card(a)).join("")}</div>`;
+ }
+ if(tab==="football-ligue1"){
+  h+=`<div class="stats"><div class="stat"><b>32</b><span>points du PSG, leader (10 victoires de suite)</span></div><div class="stat"><b>+8</b><span>d'avance sur le Paris FC</span></div><div class="stat"><b>9</b><span>buts pour A. Gouiri, meilleur buteur</span></div><div class="stat"><b>2-6</b><span>Troyes–Strasbourg, plus gros score</span></div></div>
+  <div class="sec" style="margin-top:20px"><h2 class="d">Résultats</h2><div class="seg" id="seg"><button data-j="13" class="${J==="13"?"on":""}">J13</button><button data-j="12" class="${J==="12"?"on":""}">J12</button></div></div><div id="jsc">${scores(J==="13"?L1_J13:L1_J12)}</div>${J==="12"?`<div class="hint"><b>Résultats partiels.</b> Nous n'avons trouvé que ces cinq scores pour la J12.</div>`:""}
+  <div class="two" style="margin-top:34px"><div><div class="sec" style="margin:0 0 14px"><h2 class="d">Classement</h2></div>${table()}</div><div><div class="sec" style="margin:0 0 14px"><h2 class="d">À lire</h2></div><div class="grid" style="grid-template-columns:1fr">${A.filter(a=>a.lg==="ligue1").map(a=>card(a)).join("")}</div></div></div>`;
+ }
+ if(tab==="football-pl") h+=`${sec("Derniers résultats")}${scores(PL)}${sec("Analyses")}${arts("pl")}<div class="hint"><b>Classement à venir.</b> Nous n'avons pas trouvé de tableau fiable pour 2026-27 : il sera ajouté dès que nous aurons une source datée.</div>`;
+ if(tab==="football-europe") h+=`${sec("Ligue des champions · J5")}${scores(LDC)}<div class="stats"><div class="stat"><b>15</b><span>points du Real Madrid, seul en tête</span></div><div class="stat"><b>13</b><span>points du PSG, 2e</span></div><div class="stat"><b>34e</b><span>place de Lens</span></div></div>${sec("Analyses")}${arts("europe")}`;
+ if(tab==="football-etranger") h+=`${sec("Liga · J15")}${scores(LIGA)}${sec("Bundesliga · J12")}${scores(BUN)}${sec("Analyses")}${arts("etranger")}`;
+ if(tab==="football-bleus") h+=`${sec("Les Bleus, repères")}<div class="tl"><div><b>28 juillet 2026</b><span>Zinédine Zidane succède à Didier Deschamps (contrat de 4 ans).</span></div><div><b>15 novembre</b><span>France 2-1 Turquie : qualification en quarts de la Ligue des nations.</span></div><div><b>20 novembre</b><span>Tirage : quart de finale contre l'Espagne en mars 2027.</span></div><div><b>5 décembre</b><span>Les Bleues terminent l'année sur un 4-0 contre le Maroc.</span></div><div><b>6 décembre</b><span>Tirage des éliminatoires de l'Euro 2028, à Belfast.</span></div></div>${sec("À lire")}${arts("bleus")}`;
+ if(tab==="football-mercato") h+=`<div class="hint"><b>Comment lire cette page :</b> tout ce qui est ci-dessous est une <b>rumeur</b> rapportée par la presse. Rien n'est officiel tant que le club ne l'a pas annoncé.</div>${sec("Les pistes du mercato d'hiver")}${arts("mercato")}`;
+ return h;
+}
+function sport(s){
+ const l=ALL.filter(a=>a.sp===s.id);
+ return `<div class="fh art-bg" style="--c1:${s.c};--c2:#d6ff3a">${pitch}<h1 class="d">${s.n}</h1><p>Actus, résultats et analyses.</p></div>${l.length?`${sec("À la une")}<div class="grid">${l.map(a=>card(a)).join("")}</div>`:""}<div class="empty" style="margin-top:26px"><b>${l.length?"Plus d'articles bientôt":"Rubrique en préparation"}</b><ul><li>Résultats et classements</li><li>Analyses de chaque rencontre ou épreuve</li><li>Le récap de la semaine</li></ul></div>`;
+}
+function art(a){
+ const rel=ALL.filter(x=>x.id!==a.id&&(x.lg?x.lg===a.lg:x.sp===a.sp)).slice(0,3);
+ return `<div class="artp"><a class="back" href="#${a.sp==="football"?"football":a.sp}">← ${a.sp==="football"?"Football":(SPORTS.find(s=>s.id===a.sp)||{}).n}</a>
+ <div class="ahero art-bg" ${sty(a)}>${pitch}<span class="kick"><span class="chip ${a.ty==="Rumeur"?"h":""}">${a.ty}</span></span><h1 class="d">${a.t}</h1><div class="meta" style="color:#d6dbe0">${a.d}</div></div>
+ <p class="lead">${a.lead}</p>${a.secs.map(s=>`<h3 class="d">${s[0]}</h3><p>${s[1]}</p>`).join("")}
+ <div class="key"><b>À retenir</b><ul>${a.key.map(k=>`<li>${k}</li>`).join("")}</ul></div><div class="src">Sources : ${a.src}</div></div>
+ ${rel.length?`${sec("À lire aussi")}<div class="grid">${rel.map(x=>card(x)).join("")}</div>`:""}`;
+}
+/* ===== Routage ===== */
+const app=document.querySelector("#app");
+function route(){
+ const h=(location.hash||"#accueil").slice(1);let out,on="accueil";
+ if(h.startsWith("art-")){const a=ALL.find(x=>"art-"+x.id===h);out=a?art(a):home();on=a?a.sp:"accueil"}
+ else if(h.startsWith("football")){out=foot(TABS.some(t=>t[0]===h)?h:"football");on="football"}
+ else if(SPORTS.some(s=>s.id===h)){out=sport(SPORTS.find(s=>s.id===h));on=h}
+ else out=home();
+ app.innerHTML=out;
+ document.querySelectorAll("#rail a").forEach(a=>a.classList.toggle("on",a.dataset.id===on));
+ const sg=document.querySelector("#seg");if(sg)sg.onclick=e=>{const b=e.target.closest("button");if(!b)return;J=b.dataset.j;route()};
+ window.scrollTo(0,0);
+}
+document.querySelector("#rail").innerHTML=`<a href="#accueil" data-id="accueil">À la une</a>`+SPORTS.map(s=>`<a href="#${s.id}" data-id="${s.id}" class="${s.live?"live":""}">${s.n}</a>`).join("");
+const tk=[...L1_J13.filter(m=>m.x!==null),...LDC.slice(0,0)].map(m=>`<span><i>L1</i>${m.a}<b>${m.x}-${m.y}</b>${m.b}</span>`).concat(LDC.filter(m=>["PSG","Lille","Real Madrid","Lens"].includes(m.a)||["PSG","Lille","Lens"].includes(m.b)).map(m=>`<span><i>LDC</i>${m.a}<b>${m.x}-${m.y}</b>${m.b}</span>`)).concat(PL.map(m=>`<span><i>PL</i>${m.a}<b>${m.x}-${m.y}</b>${m.b}</span>`)).join("");
+document.querySelector("#lane").innerHTML=tk+tk;
+const q=document.querySelector("#q"),res=document.querySelector("#res");
+q.oninput=()=>{const v=q.value.trim().toLowerCase();if(v.length<2){res.style.display="none";return}
+ const r=ALL.filter(a=>(a.t+" "+a.sum+" "+a.lead).toLowerCase().includes(v)).slice(0,6);
+ res.innerHTML=r.length?r.map(a=>`<a href="#art-${a.id}">${a.t}<small>${a.ty} · ${a.d}</small></a>`).join(""):`<a>Aucun résultat</a>`;res.style.display="block"};
+res.onclick=()=>{res.style.display="none";q.value=""};
+document.querySelector("#theme").onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark"};
+addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>
